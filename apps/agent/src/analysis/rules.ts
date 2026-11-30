@@ -5,7 +5,7 @@ const STATUSES = ['active', 'inactive', 'pending'];
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_RE = /^\+380\d{9}$/;
 
-export interface Fix {
+interface Fix {
   field: EditableField;
   to: string;
   reason: string;

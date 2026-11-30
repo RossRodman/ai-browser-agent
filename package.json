@@ -21,7 +21,7 @@
     "reviewer:hash": "npm run hash -w @aba/agent --",
     "db:up": "docker compose -f infra/docker-compose.yml up -d postgres",
     "temporal:up": "docker compose -f infra/docker-compose.yml up -d temporal",
-    "db:down": "docker compose -f infra/docker-compose.yml down",
+    "infra:down": "docker compose -f infra/docker-compose.yml down",
     "typecheck": "npm run typecheck --workspaces",
     "test": "vitest run",
     "test:e2e": "vitest run --config vitest.e2e.config.ts",

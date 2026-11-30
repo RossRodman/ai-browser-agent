@@ -73,7 +73,7 @@ apps/
       ui/               approval UI: review actions, steps and screenshots
     test/
 infra/
-  docker-compose.yml    Postgres (run store) and MinIO (later phases)
+  docker-compose.yml    Postgres (run store) and Temporal (dev server)
 ```
 
 The demo site is a separate package on purpose: the agent treats it as an external
@@ -88,7 +88,7 @@ site and must not import its code. Everything else is one product and lives in `
 | `npm run agent:scan`    | Read-only scan, creates a new run  |
 | `npm run agent:execute` | Apply approved actions for a run   |
 | `npm run db:up`         | Start Postgres (Docker)            |
-| `npm run db:down`       | Stop Postgres                      |
+| `npm run infra:down`    | Stop Postgres and Temporal         |
 | `npm run test`          | Unit tests (Vitest)                |
 | `npm run typecheck`     | TypeScript checks for all packages |
 | `npm run lint`          | ESLint                             |
@@ -114,6 +114,5 @@ use. Screenshots are always written to `RUNS_DIR`. Store tests against Postgres 
 - [x] Semantic analysis on top of rules
 - [ ] Natural-language page extraction as an alternative to selectors
 - [x] Postgres run store
-- [ ] Object storage for screenshots
-- [ ] Durable workflow orchestration (approval as a signal, activity retries)
+- [x] Durable workflow orchestration (approval as a signal, activity retries)
 - [x] E2E tests in CI

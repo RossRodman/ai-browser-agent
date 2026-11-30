@@ -4,7 +4,6 @@ import pg from 'pg';
 import { Finding, ProposedAction, RunMeta, StepLog, type RawRecord } from './schemas';
 import { applyDecision, type Decision, type RunStore } from './store';
 
-// Lock: concurrent "create table if not exists" from UI and CLI can fail.
 const SCHEMA = `
 select pg_advisory_xact_lock(4242);
 create table if not exists runs (
