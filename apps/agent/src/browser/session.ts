@@ -2,7 +2,7 @@ import { chromium, type Page } from 'playwright';
 import type { RunMode } from '../domain';
 import { WriteGate } from './write-gate';
 
-export interface Session {
+interface Session {
   page: Page;
   gate: WriteGate;
   close(): Promise<void>;

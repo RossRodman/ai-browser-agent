@@ -1,4 +1,4 @@
-export interface DemoRecord {
+interface DemoRecord {
   id: number;
   name: string;
   email: string;

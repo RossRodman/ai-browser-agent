@@ -10,7 +10,7 @@ import type { AgentConfig } from '../config';
 import { FatalError } from '../core/errors';
 import { buildFinding } from './rules';
 
-export type Chat = (system: string, user: string) => Promise<string>;
+type Chat = (system: string, user: string) => Promise<string>;
 
 const SYSTEM_PROMPT = `You review customer records exported from a CRM and look for data problems.
 Format checks (empty fields, email and phone format, unknown status, dates, negative amounts, duplicates) are already done; their results are given to you. Do not repeat them.
