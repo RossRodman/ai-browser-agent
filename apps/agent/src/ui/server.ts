@@ -1,6 +1,8 @@
 import express from 'express';
 import { loadConfig } from '../config';
 import { createStore } from '../domain';
+import { errorMessage } from '../core/errors';
+import { createNotifier } from '../workflow/client';
 import {
   SESSION_TTL_MS,
   createSession,
@@ -25,6 +27,7 @@ if (reviewers.size === 0 || cfg.sessionSecret.length < 16) {
 const auth = requireUser(cfg.sessionSecret);
 
 const store = createStore(cfg);
+const notifyReviewed = createNotifier(cfg);
 const app = express();
 app.use(express.urlencoded({ extended: false }));
 app.use((_req, res, next) => {
@@ -205,6 +208,12 @@ app.post('/runs/:id/actions/:actionId', sameOrigin, auth, async (req, res) => {
   if (!applied) {
     res.status(409).send(layout('Conflict', '<p>Action not found or already processed.</p>'));
     return;
+  }
+  const proposals = await store.getProposals(id);
+  if (proposals.every((p) => p.status !== 'pending')) {
+    await notifyReviewed(id).catch((err) =>
+      console.warn(`Workflow signal failed: ${errorMessage(err)}`),
+    );
   }
   res.redirect(`/runs/${id}`);
 });

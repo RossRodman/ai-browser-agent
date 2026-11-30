@@ -26,6 +26,7 @@ export interface AgentConfig {
   maxAttempts: number;
   browserPath?: string;
   llm: { apiKey: string; model: string; baseUrl: string };
+  temporal: { address: string; namespace: string; taskQueue: string; approvalHours: number };
 }
 
 export function loadConfig(): AgentConfig {
@@ -47,6 +48,12 @@ export function loadConfig(): AgentConfig {
       apiKey: env.LLM_API_KEY ?? '',
       model: env.LLM_MODEL ?? '',
       baseUrl: (env.LLM_BASE_URL ?? '').replace(/\/$/, ''),
+    },
+    temporal: {
+      address: env.TEMPORAL_ADDRESS ?? '',
+      namespace: env.TEMPORAL_NAMESPACE || 'default',
+      taskQueue: env.TEMPORAL_TASK_QUEUE || 'aba-agent',
+      approvalHours: Number(env.APPROVAL_TIMEOUT_HOURS || 24),
     },
   };
 }
