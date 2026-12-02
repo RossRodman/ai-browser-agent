@@ -44,7 +44,7 @@ async function waitFor(url: string): Promise<void> {
   throw new Error(`${url} did not start`);
 }
 
-export async function startApp() {
+export async function startApp(extraEnv: Record<string, string> = {}) {
   const runsDir = await mkdtemp(path.join(tmpdir(), 'aba-e2e-'));
   const env = {
     DEMO_PORT: '3199',
@@ -58,6 +58,7 @@ export async function startApp() {
     DATABASE_URL: process.env.DATABASE_URL ?? '',
     REVIEWERS: `e2e:${hashPassword(PASSWORD)}`,
     SESSION_SECRET: 'e2e-session-secret-value',
+    ...extraEnv,
   };
   const servers = [
     tsx('apps/demo-site/src/server.ts', [], env),
@@ -83,7 +84,7 @@ export async function startApp() {
 
     lastRun: async () => {
       const [meta] = await store.listRuns();
-      return { id: meta!.id, proposals: await store.getProposals(meta!.id) };
+      return { ...meta!, proposals: await store.getProposals(meta!.id) };
     },
 
     signIn,

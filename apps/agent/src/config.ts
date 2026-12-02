@@ -26,6 +26,7 @@ export interface AgentConfig {
   maxAttempts: number;
   browserPath?: string;
   llm: { apiKey: string; model: string; baseUrl: string };
+  stagehand: boolean;
   temporal: { address: string; namespace: string; taskQueue: string; approvalHours: number };
 }
 
@@ -49,6 +50,7 @@ export function loadConfig(): AgentConfig {
       model: env.LLM_MODEL ?? '',
       baseUrl: (env.LLM_BASE_URL ?? '').replace(/\/$/, ''),
     },
+    stagehand: env.STAGEHAND === 'true',
     temporal: {
       address: env.TEMPORAL_ADDRESS ?? '',
       namespace: env.TEMPORAL_NAMESPACE || 'default',

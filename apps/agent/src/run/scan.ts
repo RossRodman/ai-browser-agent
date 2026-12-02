@@ -23,14 +23,16 @@ export async function scanRun(cfg: AgentConfig, store: RunStore, runId = newRunI
     await login();
 
     const records: RawRecord[] = [];
+    const modelPages: number[] = [];
     for (let p = 1, pages = 1; p <= pages; p++) {
       const result = await steps.step(
         `read page ${p}`,
         () => site.readPage(p),
-        (r) => ({ rows: r.rows.length }),
+        (r) => ({ rows: r.rows.length, reader: r.reader, mismatches: r.mismatches }),
       );
       pages = result.pages;
       records.push(...result.rows);
+      if (result.reader === 'model') modelPages.push(p);
     }
 
     const { findings, proposals } = analyzeWithRules(records);
@@ -51,22 +53,30 @@ export async function scanRun(cfg: AgentConfig, store: RunStore, runId = newRunI
         console.warn('Model analysis failed, continuing with rule results only');
       }
     }
+    const warning =
+      modelPages.length > 0
+        ? `Page(s) ${modelPages.join(', ')} were read by the model because selectors failed. Values may be wrong, so no changes are proposed.`
+        : undefined;
+    const actions = warning ? [] : proposals;
+
     await store.saveRecords(run.id, records);
     await store.saveFindings(run.id, findings);
-    await store.saveProposals(run.id, proposals);
+    await store.saveProposals(run.id, actions);
     await store.saveRun({
       ...run,
-      status: proposals.length > 0 ? 'awaiting_approval' : 'completed',
+      status: actions.length > 0 ? 'awaiting_approval' : 'completed',
       finishedAt: new Date().toISOString(),
+      warning,
     });
 
+    if (warning) console.warn(warning);
     console.log(
-      `Records: ${records.length}, findings: ${findings.length}, proposed actions: ${proposals.length}`,
+      `Records: ${records.length}, findings: ${findings.length}, proposed actions: ${actions.length}`,
     );
     if (session.gate.blocked.length > 0) {
       console.warn(`Blocked write attempts: ${session.gate.blocked.length}`);
     }
-    return { runId: run.id, proposals: proposals.length };
+    return { runId: run.id, proposals: actions.length };
   } catch (err) {
     await store.saveRun({
       ...run,

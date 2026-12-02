@@ -69,5 +69,6 @@ export const RunMeta = z.object({
   startedAt: z.string(),
   finishedAt: z.string().optional(),
   error: z.string().optional(),
+  warning: z.string().optional(),
 });
 export type RunMeta = z.infer<typeof RunMeta>;
