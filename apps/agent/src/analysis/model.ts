@@ -7,7 +7,7 @@ import {
   type RawRecord,
 } from '../domain';
 import type { AgentConfig } from '../config';
-import { FatalError } from '../core/errors';
+import { complete, llmEnabled } from './llm';
 import { buildFinding } from './rules';
 
 type Chat = (system: string, user: string) => Promise<string>;
@@ -33,28 +33,12 @@ const Item = z.object({
 const ModelReply = z.object({ findings: z.array(z.unknown()) });
 
 export function createChat(llm: AgentConfig['llm']): Chat | undefined {
-  if (!llm.apiKey || !llm.model || !llm.baseUrl) return undefined;
-
-  return async (system, user) => {
-    const res = await fetch(`${llm.baseUrl}/chat/completions`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', authorization: `Bearer ${llm.apiKey}` },
-      body: JSON.stringify({
-        model: llm.model,
-        temperature: 0,
-        messages: [
-          { role: 'system', content: system },
-          { role: 'user', content: user },
-        ],
-      }),
-    });
-    if (!res.ok) {
-      const error = `Model request failed: ${res.status} ${(await res.text()).slice(0, 200)}`;
-      throw res.status === 429 || res.status >= 500 ? new Error(error) : new FatalError(error);
-    }
-    const body = (await res.json()) as { choices?: { message?: { content?: string } }[] };
-    return body.choices?.[0]?.message?.content ?? '';
-  };
+  if (!llmEnabled(llm)) return undefined;
+  return (system, user) =>
+    complete(llm, [
+      { role: 'system', content: system },
+      { role: 'user', content: user },
+    ]);
 }
 
 export async function analyzeWithModel(

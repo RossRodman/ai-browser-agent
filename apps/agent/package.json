@@ -13,6 +13,7 @@
     "start-workflow": "tsx src/cli/start-workflow.ts"
   },
   "dependencies": {
+    "@browserbasehq/stagehand": "^3.7.4",
     "@temporalio/client": "^1.27.0",
     "@temporalio/worker": "^1.27.0",
     "@temporalio/workflow": "^1.27.0",

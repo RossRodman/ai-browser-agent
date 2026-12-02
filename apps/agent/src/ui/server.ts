@@ -111,14 +111,14 @@ app.get('/', auth, async (_req, res) => {
     (r) => `<tr>
       <td><a href="/runs/${esc(r.id)}">${esc(r.id)}</a></td>
       <td>${esc(r.status)}</td><td>${esc(r.mode)}</td>
-      <td>${esc(r.startedAt)}</td><td>${esc(r.error)}</td>
+      <td>${esc(r.startedAt)}</td><td>${esc(r.error ?? r.warning)}</td>
     </tr>`,
   );
   res.send(
     layout(
       'Runs',
       `<h1>Runs</h1>
-      ${table(['Run', 'Status', 'Mode', 'Started', 'Error'], rows, 'No runs yet')}
+      ${table(['Run', 'Status', 'Mode', 'Started', 'Notes'], rows, 'No runs yet')}
       <p><small>Store: <code>${esc(cfg.store)}</code> · Screenshots: <code>${esc(cfg.runsDir)}</code></small></p>`,
       res.locals.user,
     ),
@@ -178,6 +178,7 @@ app.get('/runs/:id', auth, async (req, res) => {
       `<p><a href="/">← Runs</a></p>
       <h1>Run ${esc(id)}</h1>
       <p>Status: <b>${esc(run.status)}</b> · Mode: ${esc(run.mode)} · Site: ${esc(run.baseUrl)}</p>
+      ${run.warning ? `<p class="failed"><b>Warning:</b> ${esc(run.warning)}</p>` : ''}
 
       <h2>Proposed actions (${proposals.length})</h2>
       <p>Nothing is changed on the site until actions are approved here and the execute command is run.

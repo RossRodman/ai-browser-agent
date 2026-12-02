@@ -12,11 +12,14 @@ const PORT = Number(process.env.DEMO_PORT ?? 3000);
 const USER = process.env.DEMO_USER ?? 'demo';
 const PASSWORD = process.env.DEMO_PASSWORD ?? 'demo';
 const FAILURE_RATE = Number(process.env.DEMO_FAILURE_RATE ?? 0);
+const PLAIN_TABLE = process.env.DEMO_PLAIN_TABLE === 'true';
 const PAGE_SIZE = 8;
 const FIELDS = ['name', 'email', 'phone', 'status', 'amount'] as const;
 
 const records = seed();
 const token = randomUUID();
+
+const attr = (name: string, value: string) => (PLAIN_TABLE ? '' : ` ${name}="${value}"`);
 
 const esc = (s: unknown) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -82,10 +85,10 @@ app.get('/records', auth, chaos, (req, res) => {
   const rows = records
     .slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE)
     .map(
-      (r) => `<tr data-testid="record-row">
-        <td data-col="id">${r.id}</td>
-        ${FIELDS.map((f) => `<td data-col="${f}">${esc(r[f])}</td>`).join('')}
-        <td data-col="createdAt">${esc(r.createdAt)}</td>
+      (r) => `<tr${attr('data-testid', 'record-row')}>
+        <td${attr('data-col', 'id')}>${r.id}</td>
+        ${FIELDS.map((f) => `<td${attr('data-col', f)}>${esc(r[f])}</td>`).join('')}
+        <td${attr('data-col', 'createdAt')}>${esc(r.createdAt)}</td>
         <td><a href="/records/${r.id}/edit">Edit</a></td>
       </tr>`,
     )
