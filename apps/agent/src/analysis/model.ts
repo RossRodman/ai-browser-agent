@@ -20,17 +20,17 @@ Reply with JSON only, in this shape:
 {"findings":[{"recordId":"<id>","rule":"<snake_case_name>","severity":"low|medium|high","message":"<one sentence>","fix":{"field":"name|email|phone|status|amount","to":"<new value>","reason":"<why>"}}]}
 Add "fix" only when the correct value is obvious. Return {"findings":[]} if nothing is wrong.`;
 
-const ModelReply = z.object({
-  findings: z.array(
-    z.object({
-      recordId: z.string(),
-      rule: z.string(),
-      severity: Severity,
-      message: z.string(),
-      fix: z.object({ field: EditableField, to: z.string(), reason: z.string() }).optional(),
-    }),
-  ),
+const Fix = z.object({ field: EditableField, to: z.coerce.string(), reason: z.string() });
+
+const Item = z.object({
+  recordId: z.coerce.string(),
+  rule: z.string(),
+  severity: z.string().toLowerCase().pipe(Severity),
+  message: z.string(),
+  fix: z.unknown().optional(),
 });
+
+const ModelReply = z.object({ findings: z.array(z.unknown()) });
 
 export function createChat(llm: AgentConfig['llm']): Chat | undefined {
   if (!llm.apiKey || !llm.model || !llm.baseUrl) return undefined;
@@ -75,14 +75,18 @@ export async function analyzeWithModel(
   const findings: Finding[] = [];
   const proposals: ProposedAction[] = [];
 
-  for (const item of parsed.findings) {
+  for (const raw of parsed.findings) {
+    const parsedItem = Item.safeParse(raw);
+    if (!parsedItem.success) continue;
+    const item = parsedItem.data;
     const record = byId.get(item.recordId);
     const rule = item.rule.toLowerCase().replace(/[^a-z0-9]+/g, '_');
     const key = `${item.recordId}|${rule}`;
     if (!record || seen.has(key)) continue;
     seen.add(key);
 
-    const fix = item.fix && item.fix.to !== record[item.fix.field] ? item.fix : undefined;
+    const suggested = Fix.safeParse(item.fix).data;
+    const fix = suggested && suggested.to !== record[suggested.field] ? suggested : undefined;
     const { finding, proposal } = buildFinding(
       record,
       rule,

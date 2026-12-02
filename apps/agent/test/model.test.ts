@@ -42,7 +42,7 @@ describe('analyzeWithModel', () => {
     ]);
   });
 
-  it('drops unknown records, repeated rules and unknown fields', async () => {
+  it('drops unknown records and repeated rules', async () => {
     const r = await analyzeWithModel(
       [record],
       known,
@@ -52,14 +52,22 @@ describe('analyzeWithModel', () => {
       ]),
     );
     expect(r.findings).toHaveLength(0);
+  });
 
-    await expect(
-      analyzeWithModel(
-        [record],
-        known,
-        reply([{ ...suspicious, fix: { ...suspicious.fix, field: 'id' } }]),
-      ),
-    ).rejects.toThrow();
+  it('skips broken items and keeps the rest', async () => {
+    const r = await analyzeWithModel(
+      [record],
+      known,
+      reply([{ recordId: '20' }, { ...suspicious, severity: 'Medium', recordId: 20 }]),
+    );
+    expect(r.findings).toEqual([expect.objectContaining({ recordId: '20', severity: 'medium' })]);
+  });
+
+  it('keeps the finding but drops a fix for a field that cannot be edited', async () => {
+    const fix = { ...suspicious.fix, field: 'id' };
+    const r = await analyzeWithModel([record], known, reply([{ ...suspicious, fix }]));
+    expect(r.findings).toHaveLength(1);
+    expect(r.proposals).toHaveLength(0);
   });
 
   it('keeps the finding but drops a fix that changes nothing', async () => {
