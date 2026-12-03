@@ -119,7 +119,7 @@ app.get('/', auth, async (_req, res) => {
       'Runs',
       `<h1>Runs</h1>
       ${table(['Run', 'Status', 'Mode', 'Started', 'Notes'], rows, 'No runs yet')}
-      <p><small>Store: <code>${esc(cfg.store)}</code> · Screenshots: <code>${esc(cfg.runsDir)}</code></small></p>`,
+      <p><small>Store: <code>${esc(cfg.store)}</code></small></p>`,
       res.locals.user,
     ),
   );
